@@ -87,10 +87,11 @@ fn case_options(case: &Value) -> CaseOptions {
     options
 }
 
-/// Known difference: instaparse misplaces parentheses inside hidden expressions.
-fn without_parens_if_hidden(line: &str) -> String {
+/// Known difference: instaparse misplaces parentheses inside hidden expressions,
+/// and omits necessary ones around lookahead. `Checker::round_trip` checks ours.
+fn without_doubtful_parens(line: &str) -> String {
     let body = line.split_once(" = ").map_or(line, |(_, body)| body);
-    if body.contains('<') { line.replace(['(', ')'], "") } else { line.to_owned() }
+    if body.contains(['<', '&', '!']) { line.replace(['(', ')'], "") } else { line.to_owned() }
 }
 
 /// Known differences: how unbounded repetition looks, simpler notation for
@@ -104,7 +105,7 @@ fn normalize_printed(line: &str) -> String {
         .replace(r"\x{00}-\x{FF}", r"\x00-\xFF")
         .replace(r"\u00", r"\x")
         .replace(r"\x1F|\x7F", r"\x1F\x7F");
-    without_parens_if_hidden(&line)
+    without_doubtful_parens(&line)
 }
 
 /// The start rule and all rules; the order of the others is undefined.
@@ -153,12 +154,35 @@ impl Checker<'_> {
         self.check(printed_rules(expected) == printed_rules(&actual), || {
             format!("printed as\n{expected}\nbut here as\n{actual}")
         });
+        self.round_trip(&parser);
         for case in self.record["cases"].as_array().unwrap() {
             let before = self.problems.len();
             self.case(&parser, case);
             for problem in &mut self.problems[before..] {
                 *problem = format!("{} {}: {problem}", case["text"], case["options"]);
             }
+        }
+    }
+
+    /// Checks that a printed grammar can be read again, and still means the
+    /// same. The grammars can differ, as nested sequences and choices are flattened.
+    fn round_trip(&mut self, parser: &Parser) {
+        let options = &self.record["options"];
+        if ["input-format", "string-ci"].iter().any(|key| !options[key].is_null()) {
+            return;
+        }
+        let printed = parser.to_string();
+        let again = Parser::builder().allow_namespaced_nts(true).build(&printed);
+        let Ok(again) = again else {
+            return self.problems.push(format!("cannot read what was printed:\n{printed}"));
+        };
+        for case in self.record["cases"].as_array().unwrap() {
+            let (text, options) = (str_of(case, "text").unwrap(), case_options(case).parse);
+            let result = |parser: &Parser| parser.parse_with(text, &options).map_err(|f| f.index());
+            let (before, after) = (result(parser), result(&again));
+            self.check(before.as_ref().err() == after.as_ref().err(), || {
+                format!("{text:?} {options:?}: {before:?}, but {after:?} for\n{printed}")
+            });
         }
     }
 
@@ -365,7 +389,7 @@ fn line_cols(tree: &Tree) -> Vec<i64> {
 }
 
 fn normalize_reason(reason: &str) -> String {
-    // See `without_parens_if_hidden`.
+    // See `without_doubtful_parens`.
     match reason.strip_prefix("NOT ") {
         Some(_) => normalize_printed(reason),
         None if reason == ":end-of-string" => "end-of-string".into(),

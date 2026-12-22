@@ -385,7 +385,11 @@ impl fmt::Display for Expr {
         let is_alt = |c: &Combinator| matches!(c.expr, Expr::Alt(_));
         let is_ord = |c: &Combinator| matches!(c.expr, Expr::Ord(..));
         let is_choice = |c: &Combinator| is_alt(c) || is_ord(c);
-        let is_compound = |c: &Combinator| is_choice(c) || matches!(c.expr, Expr::Cat(_));
+        // `&` and `!` apply to everything up to the end of a repetition, and
+        // can't be stacked.
+        let is_compound = |c: &Combinator| {
+            is_choice(c) || matches!(c.expr, Expr::Cat(_) | Expr::Look(_) | Expr::Neg(_))
+        };
         match self {
             Expr::Epsilon => f.write_char('ε'),
             Expr::String(s) | Expr::StringCi(s) => write_quoted(f, s),
