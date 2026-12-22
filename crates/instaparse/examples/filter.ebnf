@@ -1,0 +1,25 @@
+(* A language for filtering log records, such as:
+
+     status >= 500 and not (path ~ "health" or method = "HEAD")
+
+   `and` binds more tightly than `or`. Whitespace is left to the
+   auto_whitespace option of the parser. *)
+
+<filter>   = or-expr
+<or-expr>  = and-expr | or
+or         = or-expr <OR> and-expr
+<and-expr> = operand | and
+and        = and-expr <AND> operand
+<operand>  = comparison | not | <'('> or-expr <')'>
+not        = <NOT> operand
+
+comparison = field operator (number | string)
+field      = !(OR | AND | NOT) #'[a-z_]+'
+operator   = '=' | '!=' | '~' | #'[<>]=?'
+number     = #'[0-9]+'
+string     = <'"'> #'[^"]*' <'"'>
+
+(* The \b keeps `order = 1` from being read as `or der = 1`. *)
+OR  = #'(?i)or\b'
+AND = #'(?i)and\b'
+NOT = #'(?i)not\b'

@@ -19,6 +19,45 @@ macros = ["dep:instaparse-macros"]
 instaparse-core = { version = "0.1.0", path = "../instaparse-core" }
 instaparse-macros = { version = "0.1.0", path = "../instaparse-macros", optional = true }
 
+# Examples contain tests, which `cargo test` only runs if asked to.
+[[example]]
+name = "ambiguity"
+test = true
+
+[[example]]
+name = "calculator"
+test = true
+
+[[example]]
+name = "commands"
+test = true
+
+[[example]]
+name = "config"
+test = true
+
+[[example]]
+name = "debugging"
+test = true
+
+[[example]]
+name = "filter"
+test = true
+required-features = ["macros"]
+
+[[example]]
+name = "json"
+test = true
+
+[[example]]
+name = "lisp"
+test = true
+
+[[example]]
+name = "uri"
+test = true
+required-features = ["macros"]
+
 [lints]
 workspace = true
 
