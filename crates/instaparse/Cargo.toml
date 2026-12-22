@@ -21,3 +21,7 @@ instaparse-macros = { version = "0.1.0", path = "../instaparse-macros", optional
 
 [lints]
 workspace = true
+
+[[bench]]
+name = "parse"
+harness = false

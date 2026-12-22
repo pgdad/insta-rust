@@ -509,10 +509,8 @@ impl<'t> Engine<'t> {
     }
 
     fn resolve_exhausted(&mut self, callback: Exhausted) {
-        self.trace(|e| {
-            let (Exhausted::TryNext { watched, .. } | Exhausted::Negate { watched, .. }) = callback;
-            e.trace_event(watched, TraceEvent::Exhausted)
-        });
+        let (Exhausted::TryNext { watched, .. } | Exhausted::Negate { watched, .. }) = callback;
+        self.trace(|e| e.trace_event(watched, TraceEvent::Exhausted));
         match callback {
             Exhausted::TryNext { watched, next, listener, full } => {
                 let node = self.node(self.nodes[watched as usize].index, next);
