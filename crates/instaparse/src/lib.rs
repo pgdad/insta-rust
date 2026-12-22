@@ -58,6 +58,9 @@
 //! | Negative lookahead | `!` | `!A` |
 //! | Ordered choice | `/` | `A / B` |
 
+#[cfg(doctest)]
+mod doctests;
+
 #[doc(inline)]
 pub use instaparse_core::*;
 
