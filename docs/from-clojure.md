@@ -205,3 +205,17 @@ function that receives the events. Printing them gives the messages you know.
 
 `save_image` runs Graphviz's `dot`, which must be installed. No other library is
 involved. `to_dot` returns the description of the graph.
+
+### Corrections
+
+In a few corner cases, this port doesn't reproduce what the original does:
+
+- Printed grammars have all the parentheses they need, also inside `<...>` and
+  around lookahead, so they can be read again.
+- Failure messages never list `nil` as a reason. For a negative lookahead they
+  say `NOT ...`, and they mention `end-of-string` more consistently.
+- In ABNF, repetitions with a minimum, such as `2*x`, can end with empty ones at
+  the end of the text.
+- The ABNF core rule `CTL` doesn't match `|`.
+- Memory optimization knows where chunks end, instead of guessing in some cases.
+- Automatic whitespace also works with the character ranges of ABNF.

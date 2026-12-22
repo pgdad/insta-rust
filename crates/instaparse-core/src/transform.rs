@@ -55,12 +55,56 @@ pub enum Value<T> {
 /// An element that was left in place by a [`Transform`].
 #[derive(Clone, Debug)]
 pub struct ValueElement<T> {
+    tag: SmolStr,
+    children: Vec<Value<T>>,
+    span: Option<Span>,
+}
+
+impl<T> ValueElement<T> {
+    /// Creates an element, for functions given to [`Transform::on_value`].
+    pub fn new(tag: impl Into<SmolStr>, children: impl IntoIterator<Item = Value<T>>) -> Self {
+        Self { tag: tag.into(), children: children.into_iter().collect(), span: None }
+    }
+
+    /// Sets the part of the text the element covers.
+    pub fn with_span(mut self, span: Option<Span>) -> Self {
+        self.span = span;
+        self
+    }
+
     /// The element's tag.
-    pub tag: SmolStr,
+    pub fn tag(&self) -> &str {
+        &self.tag
+    }
+
     /// The transformed children.
-    pub children: Vec<Value<T>>,
+    pub fn children(&self) -> &[Value<T>] {
+        &self.children
+    }
+
+    /// The transformed children, by value.
+    pub fn into_children(mut self) -> Vec<Value<T>> {
+        std::mem::take(&mut self.children)
+    }
+
     /// The part of the text the element covers.
-    pub span: Option<Span>,
+    pub fn span(&self) -> Option<Span> {
+        self.span
+    }
+}
+
+/// Like trees, values can be too deep for dropping them recursively.
+impl<T> Drop for ValueElement<T> {
+    fn drop(&mut self) {
+        let mut pending = std::mem::take(&mut self.children);
+        while let Some(value) = pending.pop() {
+            match value {
+                Value::Element(mut element) => pending.append(&mut element.children),
+                Value::Sequence(mut values) => pending.append(&mut values),
+                Value::Text(_) | Value::Data(_) => {}
+            }
+        }
+    }
 }
 
 /// As with [`Element`], comparisons ignore the span.
@@ -159,7 +203,7 @@ impl<T> Value<T> {
         Err(NotData(match self {
             Self::Data(data) => return Ok(data),
             Self::Text(text) => format!("text {text:?}"),
-            Self::Element(e) => format!("untransformed element `{}`", e.tag),
+            Self::Element(e) => format!("untransformed element `{}`", e.tag()),
             Self::Sequence(values) => format!("sequence of {} values", values.len()),
         }))
     }

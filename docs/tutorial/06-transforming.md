@@ -148,9 +148,9 @@ let tree = parser.parse("abc 123").unwrap();
 let numbers = Transform::<u32>::new().on("number", |args| Ok(args.text().parse()?));
 let value = numbers.apply(&tree).unwrap();
 let sentence = value.as_element().unwrap();
-assert_eq!(sentence.tag, "sentence");
-assert_eq!(sentence.children[0].as_element().unwrap().tag, "word");
-assert_eq!(sentence.children[1], Value::Data(123));
+assert_eq!(sentence.tag(), "sentence");
+assert_eq!(sentence.children()[0].as_element().unwrap().tag(), "word");
+assert_eq!(sentence.children()[1], Value::Data(123));
 ```
 
 With `on_value` instead of `on`, a function can also return text or an element.

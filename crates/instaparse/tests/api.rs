@@ -349,11 +349,11 @@ fn numbers<'f>() -> Transform<'f, i64> {
 fn partial_transforms() {
     let tree = sums().parse("1 a 2").unwrap();
     let Value::Element(sum) = numbers().apply(&tree).unwrap() else { panic!("not an element") };
-    assert_eq!((sum.tag.as_str(), sum.span), ("sum", Some(tree.span())));
-    let [Value::Data(1), Value::Element(word), Value::Data(2)] = &sum.children[..] else {
+    assert_eq!((sum.tag(), sum.span()), ("sum", Some(tree.span())));
+    let [Value::Data(1), Value::Element(word), Value::Data(2)] = sum.children() else {
         panic!("{sum:?}")
     };
-    assert_eq!((word.tag.as_str(), word.children[0].as_text()), ("word", Some("a")));
+    assert_eq!((word.tag(), word.children()[0].as_text()), ("word", Some("a")));
 }
 
 #[test]

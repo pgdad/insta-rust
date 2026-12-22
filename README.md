@@ -192,6 +192,14 @@ Grammars can usually be carried over as they are. What to watch out for:
 - Comparing trees ignores spans.
 - Trees are drawn by running Graphviz's `dot`.
 
+### Conformance
+
+The test suite includes the tests of the original, and replays what the original
+did with almost 20,000 combinations of grammar, text and options, most of them
+generated at random. The few places where this port deliberately behaves
+differently are listed in [Coming from Clojure](docs/from-clojure.md#corrections).
+The script that records the results is in [tools/conformance](tools/conformance).
+
 ## License
 
 [Eclipse Public License 1.0](LICENSE), like the original.

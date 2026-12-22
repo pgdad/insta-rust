@@ -400,6 +400,11 @@ impl Parser {
     /// one. Beware that ambiguous grammars can have astronomically many, or
     /// even infinitely many, parses.
     ///
+    /// The search goes in rounds of increasing ambiguity, and ends after a
+    /// round without a new parse. For some unusual grammars, mostly those with
+    /// repetitions inside recursive rules, it therefore misses parses. The
+    /// original works like this too: going on could take forever.
+    ///
     /// ```
     /// # use instaparse::Parser;
     /// let ambiguous = Parser::new("S = A A; A = 'a'*").unwrap();

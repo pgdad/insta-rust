@@ -107,12 +107,11 @@ fn transform() {
 
 /// The result is as deep as the tree if there is no function for the tag.
 #[test]
-#[ignore = "known bug: dropping a deep `Value` overflows the stack"]
 fn untouched_transform() {
     let (_, tree) = deep();
     let value = Transform::<()>::new().apply(&tree).unwrap();
     let Value::Element(element) = &value else { panic!("not an element") };
-    assert_eq!(element.children.len(), 2);
+    assert_eq!(element.children().len(), 2);
     drop(value);
 }
 
