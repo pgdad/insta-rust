@@ -57,6 +57,8 @@ test = true
 name = "uri"
 test = true
 required-features = ["macros"]
+[dev-dependencies]
+serde_json = "1"
 
 [lints]
 workspace = true
