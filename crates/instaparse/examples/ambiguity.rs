@@ -74,8 +74,11 @@ fn exact_tokens() -> String {
 }
 
 fn main() -> Result<(), instaparse::GrammarError> {
-    let args: Vec<_> = std::env::args().skip(1).collect();
-    if let [grammar, text] = &args[..] {
+    run(&std::env::args().skip(1).collect::<Vec<_>>())
+}
+
+fn run(args: &[String]) -> Result<(), instaparse::GrammarError> {
+    if let [grammar, text] = args {
         explore("your grammar", &Parser::new(grammar)?, text);
         return Ok(());
     }
@@ -125,6 +128,6 @@ mod tests {
 
     #[test]
     fn samples_run() {
-        main().unwrap();
+        run(&[]).unwrap();
     }
 }

@@ -185,8 +185,9 @@ pub fn char_range(lo: impl Into<u32>, hi: impl Into<u32>) -> Combinator {
 /// Matches a regular expression at the current position.
 ///
 /// The syntax is that of the [`fancy_regex`] crate: everything the `regex`
-/// crate supports, plus lookaround and backreferences. The pattern is checked
-/// when a [`Parser`](crate::Parser) is built from the grammar.
+/// crate supports, plus lookaround and backreferences. The pattern only sees
+/// the text from the current position on, so lookbehind and `\b` can't inspect
+/// what other parts of the grammar have matched before it. It is checked when a [`Parser`](crate::Parser) is built from the grammar.
 pub fn regex(pattern: impl Into<SmolStr>) -> Combinator {
     let pattern = pattern.into();
     if pattern.is_empty() { epsilon() } else { Expr::Regex(pattern).into() }

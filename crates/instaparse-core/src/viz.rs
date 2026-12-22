@@ -1,5 +1,6 @@
 //! Drawing parse trees with [Graphviz](https://graphviz.org).
 
+use std::ffi::OsString;
 use std::fmt::Write as _;
 use std::io::{self, Write as _};
 use std::path::Path;
@@ -66,10 +67,12 @@ impl Tree {
     pub fn save_image(&self, path: impl AsRef<Path>) -> io::Result<()> {
         let path = path.as_ref();
         let format = path.extension().and_then(|e| e.to_str()).unwrap_or("png");
+        // As one argument, so that the path may begin with a dash.
+        let mut output = OsString::from("-o");
+        output.push(path);
         let mut child = Command::new("dot")
             .arg(format!("-T{format}"))
-            .arg("-o")
-            .arg(path)
+            .arg(output)
             .stdin(Stdio::piped())
             .stderr(Stdio::piped())
             .spawn()

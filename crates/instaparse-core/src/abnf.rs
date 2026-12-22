@@ -121,6 +121,10 @@ pub(crate) fn parse_grammar(
 /// As usual in ABNF, strings are case-insensitive. Use
 /// [`Combinator::with_string_ci`] to change that.
 ///
+/// This returns a single expression, so references to core rules such as
+/// `DIGIT` remain references. The grammar it becomes part of has to define
+/// them; [`abnf_rules`] adds those that its rules use.
+///
 /// # Errors
 ///
 /// Fails if `spec` is malformed.

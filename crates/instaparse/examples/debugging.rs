@@ -27,6 +27,10 @@ fn stats(parser: &Parser, text: &str) -> Option<Stats> {
 }
 
 fn main() -> Result<(), Box<dyn std::error::Error>> {
+    run(std::env::args().nth(1))
+}
+
+fn run(image: Option<String>) -> Result<(), Box<dyn std::error::Error>> {
     let parser = Parser::new("S = AB*; AB = A B; A = 'a'+; B = 'b'+")?;
 
     println!("Every step of parsing \"ab\":");
@@ -51,7 +55,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     println!("\nHow far the parser gets with \"aabbc\":");
     let tree = parser.parse_total("aabbc");
     println!("{tree:#}\n");
-    match std::env::args().nth(1) {
+    match image {
         Some(path) => {
             tree.save_image(&path)?;
             println!("Saved an image to {path}");
@@ -75,6 +79,6 @@ mod tests {
 
     #[test]
     fn runs() {
-        main().unwrap();
+        run(None).unwrap();
     }
 }
