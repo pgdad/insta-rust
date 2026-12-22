@@ -1,7 +1,12 @@
 //! Lowers a [`Grammar`] to a compact, index-based form for the engine.
 //!
 //! Structurally equal expressions share one [`ExprId`], so the engine never
-//! does the same work twice for the same position.
+//! does the same work twice for the same position. Expressions with regular
+//! expressions are the exception, as in the original. If they were shared,
+//! `#'a*' #'a*'` would wait for the same result twice, without ever noticing
+//! that the second one fails to reach the end of the text.
+
+use std::sync::Arc;
 
 use fancy_regex::{Regex, RegexBuilder};
 use rustc_hash::FxHashMap;
@@ -53,7 +58,7 @@ pub(crate) enum Op {
     String(SmolStr),
     StringCi(SmolStr),
     Char { lo: u32, hi: u32 },
-    Regex { source: SmolStr, matcher: Box<Regex> },
+    Regex { source: SmolStr, matcher: Arc<Regex> },
     Nt(RuleId),
     Opt(ExprId),
     Plus(ExprId),
@@ -73,6 +78,7 @@ impl Compiled {
         let mut builder = Builder {
             compiled: Compiled { exprs: Vec::new(), rules: Vec::new(), names },
             interned: FxHashMap::default(),
+            matchers: FxHashMap::default(),
         };
         for (id, (name, rule)) in (0..).zip(&grammar.rules) {
             let reduction = if rule.hide_tag { Reduction::Raw } else { Reduction::Tag(id) };
@@ -126,6 +132,7 @@ impl Compiled {
 struct Builder {
     compiled: Compiled,
     interned: FxHashMap<(Combinator, Option<Reduction>), ExprId>,
+    matchers: FxHashMap<SmolStr, Arc<Regex>>,
 }
 
 impl Builder {
@@ -134,8 +141,8 @@ impl Builder {
         c: &Combinator,
         reduction: Option<Reduction>,
     ) -> Result<ExprId, GrammarError> {
-        let key = (c.clone(), reduction);
-        if let Some(&id) = self.interned.get(&key) {
+        let key = (!c.has_regex()).then(|| (c.clone(), reduction));
+        if let Some(&id) = key.as_ref().and_then(|key| self.interned.get(key)) {
             return Ok(id);
         }
         let op = match &c.expr {
@@ -143,7 +150,7 @@ impl Builder {
             Expr::String(s) => Op::String(s.clone()),
             Expr::StringCi(s) => Op::StringCi(s.clone()),
             Expr::Char { lo, hi } => Op::Char { lo: *lo, hi: *hi },
-            Expr::Regex(p) => Op::Regex { source: p.clone(), matcher: Box::new(compile_regex(p)?) },
+            Expr::Regex(p) => Op::Regex { source: p.clone(), matcher: self.matcher(p)? },
             Expr::Nt(name) => Op::Nt(self.compiled.names[name]),
             Expr::Opt(e) => Op::Opt(self.add(e, None)?),
             Expr::Plus(e) => Op::Plus(self.add(e, None)?),
@@ -159,8 +166,19 @@ impl Builder {
         };
         let id = self.compiled.exprs.len() as ExprId;
         self.compiled.exprs.push(Node { op, hide: c.hide, reduction });
-        self.interned.insert(key, id);
+        if let Some(key) = key {
+            self.interned.insert(key, id);
+        }
         Ok(id)
+    }
+
+    fn matcher(&mut self, pattern: &SmolStr) -> Result<Arc<Regex>, GrammarError> {
+        if let Some(matcher) = self.matchers.get(pattern) {
+            return Ok(matcher.clone());
+        }
+        let matcher = Arc::new(compile_regex(pattern)?);
+        self.matchers.insert(pattern.clone(), matcher.clone());
+        Ok(matcher)
     }
 
     fn add_all(&mut self, cs: &[Combinator]) -> Result<Box<[ExprId]>, GrammarError> {

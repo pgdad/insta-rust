@@ -246,6 +246,15 @@ impl Combinator {
         }
     }
 
+    /// Whether there is a regular expression in here, not following rules.
+    pub(crate) fn has_regex(&self) -> bool {
+        match &self.expr {
+            Expr::Regex(_) => true,
+            Expr::Ord(a, b) => a.has_regex() || b.has_regex(),
+            _ => self.children().iter().any(Self::has_regex),
+        }
+    }
+
     /// Applies `f` to each direct child.
     fn map_children(self, f: &mut impl FnMut(Combinator) -> Combinator) -> Combinator {
         let mut b = |c: Box<Combinator>| Box::new(f(*c));
