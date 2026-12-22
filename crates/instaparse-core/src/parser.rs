@@ -586,7 +586,7 @@ impl<'a> Run<'a> {
             let mut engine = self.engine_at(header, 0);
             let mut longest: Option<Outcome> = None;
             while let Some(outcome) = engine.next_outcome() {
-                if longest.is_none_or(|longest| longest.end <= outcome.end) {
+                if longest.is_none_or(|longest| longest.end < outcome.end) {
                     longest = Some(outcome);
                 }
             }
@@ -628,7 +628,8 @@ impl<'a> Run<'a> {
     }
 
     fn engine_at(&self, expr: u32, index: u32) -> Engine<'a> {
-        let mut engine = Engine::new(self.g, self.text, self.tracer);
+        // Whether the rest of the text can be parsed only depends on where it starts.
+        let mut engine = Engine::new(self.g, self.text, self.tracer).with_distinct_ends();
         engine.start(expr, index as usize, true);
         engine
     }

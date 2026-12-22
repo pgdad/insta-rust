@@ -152,6 +152,8 @@ pub(crate) struct Engine<'t> {
     exhausted: BTreeMap<u32, Vec<Exhausted>>,
     success: Option<Outcome>,
     found: bool,
+    /// Stop when no more parses with a new end position can be found.
+    distinct_ends: bool,
     furthest: u32,
     reasons: Vec<(ExprId, Missing)>,
     stats: Stats,
@@ -189,6 +191,7 @@ impl<'t> Engine<'t> {
             exhausted: BTreeMap::new(),
             success: None,
             found: false,
+            distinct_ends: false,
             furthest: 0,
             reasons: Vec::new(),
             stats: Stats::default(),
@@ -198,6 +201,13 @@ impl<'t> Engine<'t> {
 
     pub fn with_fail_index(mut self, index: usize) -> Self {
         self.fail_index = Some(index as u32);
+        self
+    }
+
+    /// Yield just one parse for each end position. As there are finitely many,
+    /// this terminates even if there are infinitely many parses.
+    pub fn with_distinct_ends(mut self) -> Self {
+        self.distinct_ends = true;
         self
     }
 
@@ -233,7 +243,7 @@ impl<'t> Engine<'t> {
                     entry.remove();
                 }
                 self.resolve_exhausted(callback);
-            } else if self.found {
+            } else if self.found && !self.distinct_ends {
                 std::mem::swap(&mut self.stack, &mut self.next_stack);
                 self.generation += 1;
                 self.found = false;
