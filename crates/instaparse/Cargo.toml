@@ -1,0 +1,23 @@
+[package]
+name = "instaparse"
+description = "Turn context-free grammars, written in standard notation, into parsers: a Rust port of Clojure's instaparse"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+keywords.workspace = true
+categories.workspace = true
+readme = "../../README.md"
+
+[features]
+default = ["macros"]
+## Enables the `defparser!` macro.
+macros = ["dep:instaparse-macros"]
+
+[dependencies]
+instaparse-core = { version = "0.1.0", path = "../instaparse-core" }
+instaparse-macros = { version = "0.1.0", path = "../instaparse-macros", optional = true }
+
+[lints]
+workspace = true

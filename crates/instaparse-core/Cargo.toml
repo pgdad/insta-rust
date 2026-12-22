@@ -1,0 +1,23 @@
+[package]
+name = "instaparse-core"
+description = "Implementation crate for `instaparse`; depend on `instaparse` instead"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+keywords.workspace = true
+categories.workspace = true
+
+[dependencies]
+fancy-regex = "0.22.0"
+indexmap = "2.15.0"
+rustc-hash = "2.1.5"
+smol_str = "0.3.2"
+
+[lints]
+workspace = true
+
+# So that the examples in the documentation can use the public crate name.
+[dev-dependencies]
+instaparse = { path = "../instaparse" }

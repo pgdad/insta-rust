@@ -1,0 +1,33 @@
+Initiating full parse: S at index 0 (aabb)
+Initiating full parse: !"ab" ("a" | "b")+ at index 0 (aabb)
+Initiating parse: !"ab" at index 0 (aabb)
+Initiating parse: "ab" at index 0 (aabb)
+No result for "ab" at index 0 (aabb)
+Exhausted results for "ab" at index 0 (aabb)
+Negation satisfied: !"ab" at index 0 (aabb)
+Initiating full parse: ("a" | "b")+ at index 0 (aabb)
+Initiating parse: "a" | "b" at index 0 (aabb)
+Initiating parse: "b" at index 0 (aabb)
+No result for "b" at index 0 (aabb)
+Initiating parse: "a" at index 0 (aabb)
+Result for "a" at index 0 (aabb) => "a"
+Result for "a" | "b" at index 0 (aabb) => "a"
+Initiating parse: "a" | "b" at index 1 (abb)
+Initiating parse: "b" at index 1 (abb)
+No result for "b" at index 1 (abb)
+Initiating parse: "a" at index 1 (abb)
+Result for "a" at index 1 (abb) => "a"
+Result for "a" | "b" at index 1 (abb) => "a"
+Initiating parse: "a" | "b" at index 2 (bb)
+Initiating parse: "b" at index 2 (bb)
+Result for "b" at index 2 (bb) => "b"
+Result for "a" | "b" at index 2 (bb) => "b"
+Initiating parse: "a" | "b" at index 3 (b)
+Initiating parse: "b" at index 3 (b)
+Result for "b" at index 3 (b) => "b"
+Result for "a" | "b" at index 3 (b) => "b"
+Result for ("a" | "b")+ at index 0 (aabb) => ("a" "a" "b" "b")
+Result for !"ab" ("a" | "b")+ at index 0 (aabb) => ("a" "a" "b" "b")
+Result for S at index 0 (aabb) => [:S "a" "a" "b" "b"]
+Successful parse.
+Profile: {:push-message 12, :push-result 12, :push-listener 14, :push-stack 17, :push-full-listener 3, :create-node 17}
